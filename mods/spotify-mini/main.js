@@ -10,6 +10,7 @@ import { v_flex, h_flex } from "gpui-base";
 import { exec, props, theme, appHome, openOverlay, closeOverlay, shared, setShared } from "herdr";
 
 const DIR = "mods/spotify-mini";
+const SPOTIFY_GREEN = "#1ed760"; // the logo keeps Spotify's own green in every theme
 const ART_DIR = "cache/spotify-mini"; // under the app home, outside the mod folder so saves don't reload it
 const SEP = "\u001f";
 const POPUP = { width: 340, height: 180 };
@@ -147,7 +148,7 @@ export default class SpotifyMini extends View {
   }
 
   // A round icon button. `box` is its square size; `active` tints it with the accent.
-  button(id, icon, size, box, t, onClick, { tip, active } = {}) {
+  button(id, icon, size, box, t, onClick, { tip, active, color } = {}) {
     return div()
       .id(id)
       .flex_none()
@@ -157,8 +158,8 @@ export default class SpotifyMini extends View {
       .items_center()
       .justify_center()
       .cursor_pointer()
-      .text_color(active ? t.accent : t.foreground)
-      .hover((s) => s.bg(t.hover))
+      .text_color(active ? t.accent : color ?? t.foreground)
+      .hover((s) => s.bg(t.hover).text_color(active ? t.accent : t.foreground))
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
       .on_click((_e, cx) => { cx.stop_propagation(); onClick(cx); })
       .when(Boolean(tip), (el) => el.tooltip(tip))
@@ -170,12 +171,13 @@ export default class SpotifyMini extends View {
     const b = small ? 22 : 34;
     const skip = small ? 17 : 22;
     const step = small ? 11 : 15;
+    const color = small ? t.muted : undefined;
     return h_flex().flex_none().items_center().gap(small ? 1 : 4)
-      .child(this.button(`${prefix}-back`, "back15", skip, b, t, run(SKIP(-15)), { tip: "Back 15 seconds" }))
-      .child(this.button(`${prefix}-prev`, "prev", step, b, t, run(tell("previous track")), { tip: "Previous" }))
-      .child(this.button(`${prefix}-play`, this.state === "playing" ? "pause" : "play", small ? 12 : 20, b, t, run(tell("playpause"))))
-      .child(this.button(`${prefix}-next`, "next", step, b, t, run(tell("next track")), { tip: "Next" }))
-      .child(this.button(`${prefix}-fwd`, "fwd15", skip, b, t, run(SKIP(15)), { tip: "Forward 15 seconds" }));
+      .child(this.button(`${prefix}-back`, "back15", skip, b, t, run(SKIP(-15)), { tip: "Back 15 seconds", color }))
+      .child(this.button(`${prefix}-prev`, "prev", step, b, t, run(tell("previous track")), { tip: "Previous", color }))
+      .child(this.button(`${prefix}-play`, this.state === "playing" ? "pause" : "play", small ? 12 : 20, b, t, run(tell("playpause")), { color }))
+      .child(this.button(`${prefix}-next`, "next", step, b, t, run(tell("next track")), { tip: "Next", color }))
+      .child(this.button(`${prefix}-fwd`, "fwd15", skip, b, t, run(SKIP(15)), { tip: "Forward 15 seconds", color }));
   }
 
   togglePopup() {
@@ -190,13 +192,11 @@ export default class SpotifyMini extends View {
 
   renderBar(t) {
     const live = this.live;
-    const playing = this.state === "playing";
     const text = live ? `${this.track.name}${this.track.artist ? `  ·  ${this.track.artist}` : ""}` : this.message;
     return h_flex()
       .id("spotify-bar")
       .size_full()
-      .pl(6)
-      .pr(8)
+      .px(8)
       .gap(6)
       .items_center()
       .bg(t.chrome)
@@ -208,12 +208,12 @@ export default class SpotifyMini extends View {
       .on_mouse_down("left", (e) => { if (e.bounds) this.bounds = e.bounds; })
       .when(live, (el) => el.child(this.transport("bar", t, true)))
       .child(
-        h_flex().id("bar-open").flex_1().min_w(0).h(22).px(6).gap(8).items_center().rounded(4)
+        h_flex().id("bar-open").flex_1().min_w(0).h(22).px(6).gap(6).items_center().rounded(4)
           .cursor_pointer()
           .hover((s) => s.bg(t.hover))
           .on_click(() => this.togglePopup())
-          .child(div().flex_none().text_color(playing ? t.accent : t.dim).child(svg(`${DIR}/spotify.svg`).size(13)))
-          .child(div().flex_1().min_w(0).truncate().text_color(live ? t.foreground : t.dim).child(text)));
+          .child(div().flex_none().text_color(SPOTIFY_GREEN).child(svg(`${DIR}/spotify.svg`).size(13)))
+          .child(div().flex_1().min_w(0).truncate().text_color(live ? t.muted : t.dim).child(text)));
   }
 
   // A thin bar you click to set a fraction (seek, volume).
