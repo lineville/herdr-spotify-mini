@@ -6,7 +6,7 @@ A tiny Spotify player for the Herdr app. In a thin layout block, such as a statu
 
 ## What you see
 
-- **Bar item**, made for a 28px block about 440px wide. Its background is `chrome`, with a 1px `border` line on top and on the right, and 8px side padding. From left to right:
+- **Bar item**, made for a 28px block of any width from about 160px. The track area is as wide as its text, up to 420px, and the rest of the block stays empty. Its background is `chrome`, with a 1px `border` line on top and on the right, and 8px side padding. From left to right:
   - Five 22px round buttons, shown only while a track is loaded: −15s and +15s are a circular arrow with `15` inside at 17px; previous and next are 11px; play/pause is 12px. They are `muted`, and `foreground` with a `hover` background on hover.
   - A 22px-high clickable area (radius 4, `hover` background) holding a 13px Spotify logo, always Spotify green `#1ed760` whatever the theme, and `<track>  ·  <artist>` in `muted` 11.8, truncated. Without a track it reads `Spotify isn't running`, `Nothing playing` or `Can't reach Spotify` in `dim`.
 - **Popup**, 340×180, `popover` background, 14px by 12px padding, 8px gaps:

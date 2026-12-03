@@ -208,12 +208,13 @@ export default class SpotifyMini extends View {
       .on_mouse_down("left", (e) => { if (e.bounds) this.bounds = e.bounds; })
       .when(live, (el) => el.child(this.transport("bar", t, true)))
       .child(
-        h_flex().id("bar-open").flex_1().min_w(0).h(22).px(6).gap(6).items_center().rounded(4)
+        h_flex().id("bar-open").flex_shrink(1).min_w(0).max_w(420).h(22).px(6).gap(6).items_center().rounded(4)
           .cursor_pointer()
           .hover((s) => s.bg(t.hover))
           .on_click(() => this.togglePopup())
           .child(div().flex_none().text_color(SPOTIFY_GREEN).child(svg(`${DIR}/spotify.svg`).size(13)))
-          .child(div().flex_1().min_w(0).truncate().text_color(live ? t.muted : t.dim).child(text)));
+          .child(div().flex_1().min_w(0).truncate().text_color(live ? t.muted : t.dim).child(text)))
+      .child(div().flex_1());
   }
 
   // A thin bar you click to set a fraction (seek, volume).
